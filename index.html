@@ -396,6 +396,25 @@
       position: relative;
       padding: 32px;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .track-card > * {
+      flex-shrink: 0;
+    }
+
+    .track-card > .track-description,
+    .track-card > .track-tags,
+    .track-card > .track-scenes,
+    .track-card > .track-mission {
+      flex: 1;
+    }
+
+    .track-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 14px;
     }
 
     .track-card.selected {
@@ -548,11 +567,6 @@
       font-size: 13px;
       color: var(--text-secondary);
       line-height: 1.6;
-    }
-
-    .track-btn {
-      width: 100%;
-      padding: 14px;
     }
 
     .submit-section {
@@ -1118,7 +1132,7 @@
     <div v-if="currentPage === 'tracks'" class="tracks-page" style="display: flex; flex-direction: column; min-height: 100vh;">
       <header class="tracks-header">
         <div class="header-content">
-          <div class="logo" @click="window.location.hash = '/'">
+          <div class="logo" @click="goHome">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
             </svg>
@@ -1197,6 +1211,7 @@
             <p class="track-subtitle">WPS 365 企业级AI实战</p>
             
             <div class="track-description">
+              <p class="track-highlight">赋能业务团队在客户真实业务场景中，驱动业务增长与客户成功。</p>
               <p class="track-value">核心价值：基于WPS 365的文档、协作、数据分析能力，为央国企、金融、高端制造等B端客户构建真实可用的AI应用方案。</p>
             </div>
 
@@ -1211,6 +1226,7 @@
                 <li>利用WPS AI进行复杂标书的智能撰写与合规审核（针对央国企）</li>
                 <li>基于WPS 365表格的AI能力，实现金融数据的自动化分析与风险预警</li>
                 <li>利用WPS协作功能，为零售客户搭建私域自动运营的知识库体系</li>
+                <li>利用WPS 365 AI功能，为制造业企业搭建售后技术文档智能问答系统</li>
               </ul>
             </div>
 
@@ -1248,7 +1264,7 @@
     <div v-if="currentPage === 'submit'" class="submit-page" style="display: flex; flex-direction: column; min-height: 100vh;">
       <header class="tracks-header">
         <div class="header-content">
-          <div class="logo" @click="window.location.hash = '/tracks'">
+          <div class="logo" @click="goTracks">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
             </svg>
@@ -1293,7 +1309,7 @@
           </div>
 
           <div class="back-action">
-            <button class="btn btn-outline" @click="window.location.hash = '/tracks'">
+            <button class="btn btn-outline" @click="goTracks">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M19 12H5M12 19l-7-7 7-7"/>
               </svg>
@@ -1341,7 +1357,7 @@
           </div>
         </nav>
         <div class="sidebar-footer">
-          <button class="btn-back" @click="window.location.hash = '/'">
+          <button class="btn-back" @click="goHome">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
@@ -1605,6 +1621,14 @@
           window.location.hash = '/admin'
         }
 
+        function goHome() {
+          window.location.hash = '/'
+        }
+
+        function goTracks() {
+          window.location.hash = '/tracks'
+        }
+
         async function selectTrack(track) {
           if (user.value.track === track) return
           
@@ -1760,19 +1784,28 @@
           }
         }
 
-        // Admin account
-        const ADMIN_EMAIL = 'fenglei3@wps.cn'
-        const ADMIN_NAME = 'kia'
+        // Admin accounts
+        const ADMIN_ACCOUNTS = [
+          { email: 'fenglei3@wps.cn', name: 'kia' },
+          { email: 'gouweihua@wps.cn', name: '苟薇华' }
+        ]
 
         function isAdmin() {
-          return user.value && 
-                 user.value.email === ADMIN_EMAIL && 
-                 user.value.name === ADMIN_NAME
+          if (!user.value || !user.value.email) return false
+          return ADMIN_ACCOUNTS.some(admin => 
+            user.value.email === admin.email && user.value.name === admin.name
+          )
         }
 
         onMounted(() => {
           initConfig()
           recordPv()
+          
+          // 页面加载时恢复登录状态
+          const savedUser = JSON.parse(localStorage.getItem('contest_user') || 'null')
+          if (savedUser && savedUser.id) {
+            user.value = savedUser
+          }
           
           // Hash router
           function handleRoute() {
@@ -1820,6 +1853,8 @@
           handleLogin,
           handleLogout,
           goAdmin,
+          goHome,
+          goTracks,
           selectTrack,
           goToSubmit,
           handleSubmit,
